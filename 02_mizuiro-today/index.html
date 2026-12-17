@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="毎日ひとつ、今日の水色を。水色好きのための配色パレット＆癒やしダッシュボード。">
+  <title>今日の水色 — 水色パレット＆癒やしダッシュボード</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ゆっくり呼吸するアンビエント背景 -->
+  <div class="ambient" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="shine"></span>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-drop" aria-hidden="true"></span>
+        <div>
+          <h1>今日の水色</h1>
+          <p class="brand-sub">mizuiro today ・ 水色好きのための小さな休憩所</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <button class="btn" id="btnRelax" title="呼吸ガイド付きのリラックス画面を開きます">🫧 リラックスモード</button>
+        <div class="clock glass">
+          <div class="clock-time"><span id="clockHM">--:--</span><span class="clock-sec" id="clockSec">:--</span></div>
+          <div class="clock-date" id="clockDate"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- 今日の水色 -->
+      <section class="card glass hero" aria-labelledby="colorName">
+        <div class="hero-head">
+          <span class="badge" id="sourceBadge">☀ 今日の水色</span>
+          <span class="hero-date" id="heroDate"></span>
+        </div>
+
+        <div class="hero-body">
+          <button class="hero-swatch" id="heroSwatch" title="クリックでHEXをコピー">
+            <span class="hero-swatch-shine" aria-hidden="true"></span>
+          </button>
+          <div class="hero-info" id="heroInfo">
+            <span class="nuance-tag" id="nuanceTag"></span>
+            <h2 class="color-name" id="colorName"></h2>
+            <p class="color-desc" id="colorDesc"></p>
+            <div class="codes">
+              <button class="code-chip" id="heroHex" title="HEXをコピー"></button>
+              <button class="code-chip" id="heroRgb" title="RGBをコピー"></button>
+            </div>
+            <div class="hero-actions">
+              <button class="btn primary" id="btnRandom">🎲 別のパレットを引く</button>
+              <button class="btn" id="btnToday">☀ 今日の色に戻す</button>
+              <button class="btn fav" id="btnFav" aria-pressed="false">♡ お気に入り</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="palette-head">
+          <h3>カラーパレット</h3>
+          <span class="hint">色やコードをクリックでコピー</span>
+        </div>
+        <div class="palette" id="palette"></div>
+      </section>
+
+      <!-- 癒やしメッセージ -->
+      <section class="card glass message" id="messageCard">
+        <div class="card-head">
+          <h3>きょうのひとこと</h3>
+          <span class="pill" id="timeBand"></span>
+        </div>
+        <p class="msg-main" id="msgMain"></p>
+        <p class="msg-sub" id="msgSub"></p>
+        <button class="link-btn" id="btnMsg">ほかの言葉も聞いてみる ↻</button>
+      </section>
+
+      <!-- ほっこり提案 -->
+      <section class="card glass comfort" id="comfortCard">
+        <div class="card-head">
+          <h3>ほっこり提案</h3>
+          <span class="pill" id="comfortCat"></span>
+        </div>
+        <div class="comfort-body">
+          <div class="comfort-emoji" id="comfortEmoji" aria-hidden="true"></div>
+          <div>
+            <p class="comfort-title" id="comfortTitle"></p>
+            <p class="comfort-desc" id="comfortDesc"></p>
+          </div>
+        </div>
+        <button class="btn small" id="btnComfort">別の提案を見る</button>
+      </section>
+
+      <!-- 休憩タイマー -->
+      <section class="card glass timer" id="timerCard">
+        <div class="card-head">
+          <h3>ひと休みタイマー</h3>
+        </div>
+        <div class="timer-body">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-text" id="timerText" role="timer" aria-live="off">03:00</div>
+          </div>
+          <div class="timer-controls">
+            <div class="presets" id="presets">
+              <button class="preset" data-min="3">3分</button>
+              <button class="preset" data-min="5">5分</button>
+              <button class="preset" data-min="10">10分</button>
+            </div>
+            <div class="timer-btns">
+              <button class="btn primary small" id="timerStart">スタート</button>
+              <button class="btn small" id="timerReset">リセット</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 気分メモ -->
+      <section class="card glass mood">
+        <div class="card-head">
+          <h3>きょうの気分メモ</h3>
+          <span class="status" id="memoStatus"></span>
+        </div>
+        <div class="moods" id="moods" role="radiogroup" aria-label="今日の気分"></div>
+        <textarea id="memo" maxlength="300" placeholder="ちょっとしたメモや、今日うれしかったこと…"></textarea>
+        <div class="mood-week" id="moodWeek" aria-label="この1週間の気分"></div>
+      </section>
+
+      <!-- お気に入り＆履歴 -->
+      <section class="card glass favorites">
+        <div class="card-head">
+          <h3>お気に入りパレット</h3>
+          <span class="pill" id="favCount">0件</span>
+        </div>
+        <ul class="fav-list" id="favList"></ul>
+        <p class="empty" id="favEmpty">「♡ お気に入り」を押すと、ここに保存されます</p>
+        <div class="history">
+          <p class="mini-label">最近見たパレット</p>
+          <div class="history-dots" id="historyDots"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      お気に入り・メモ・気分の記録は、このブラウザの中だけに保存されます。
+    </footer>
+  </div>
+
+  <!-- リラックスモード -->
+  <div class="relax" id="relax" hidden role="dialog" aria-modal="true" aria-label="リラックスモード">
+    <div class="relax-inner">
+      <p class="relax-name" id="relaxName"></p>
+      <div class="breath">
+        <div class="breath-circle"></div>
+        <p class="breath-text" id="breathText">すって…</p>
+      </div>
+      <p class="relax-msg" id="relaxMsg"></p>
+      <p class="relax-time" id="relaxTime"></p>
+      <p class="relax-timer" id="relaxTimer"></p>
+      <button class="btn" id="relaxClose">もどる（Esc）</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

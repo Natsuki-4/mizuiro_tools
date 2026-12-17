@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mizuiro Filter｜水色エモ加工フィルター</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景のふわふわ光 -->
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+  </div>
+
+  <header class="app-header glass">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#bdefff"/>
+            <stop offset="1" stop-color="#4fb8e8"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 3C16 3 6 14.5 6 20.5A10 10 0 0 0 26 20.5C26 14.5 16 3 16 3Z" fill="url(#lg)"/>
+        <ellipse cx="12.5" cy="19" rx="2.2" ry="3.4" fill="#fff" opacity=".75"/>
+      </svg>
+      <div>
+        <h1>Mizuiro Filter</h1>
+        <p class="sub">手持ちの写真を、透明感のある水色エモトーンに。</p>
+      </div>
+    </div>
+    <p class="privacy">🔒 画像はこのブラウザ内だけで処理され、外部には送信されません</p>
+  </header>
+
+  <main class="layout">
+    <!-- ===== プレビュー ===== -->
+    <section class="preview glass" aria-label="プレビュー">
+      <div class="preview-toolbar">
+        <span id="imageInfo" class="info">サンプル画像</span>
+        <div class="compare">
+          <button id="holdCompare" class="btn ghost small" type="button" title="押している間だけ加工前を表示">
+            👆 押している間 Before
+          </button>
+          <button id="toggleCompare" class="btn ghost small" type="button" aria-pressed="false">
+            ⇄ Before / After 切替
+          </button>
+        </div>
+      </div>
+
+      <div id="stage" class="stage">
+        <canvas id="previewCanvas"></canvas>
+        <span id="stateBadge" class="badge">AFTER</span>
+
+        <div id="guide" class="guide">
+          <div class="guide-inner">
+            <div class="guide-icon">☁️</div>
+            <p class="guide-title">写真をここにドラッグ＆ドロップ</p>
+            <p class="guide-text">またはクリックして写真を選択</p>
+            <p class="guide-note">いまはサンプル画像でフィルターの雰囲気をプレビュー中です</p>
+          </div>
+        </div>
+
+        <div id="dropOverlay" class="drop-overlay">
+          <p>ここに写真をドロップ 💧</p>
+        </div>
+
+        <div id="busy" class="busy" hidden><span class="spinner"></span><span id="busyText">処理中…</span></div>
+      </div>
+
+      <p class="hint">ヒント：キーボードの <kbd>B</kbd> キーを押している間も加工前を表示できます。<kbd>Ctrl</kbd>+<kbd>V</kbd> で画像の貼り付けもOK。</p>
+    </section>
+
+    <!-- ===== 操作パネル ===== -->
+    <aside class="panel glass" aria-label="操作パネル">
+
+      <section class="block">
+        <h2><span class="num">1</span>写真を読み込む</h2>
+        <div class="row">
+          <label class="btn primary file-btn">
+            <input type="file" id="fileInput" accept="image/*" hidden>
+            📷 写真を選ぶ
+          </label>
+          <button id="resetSample" class="btn ghost" type="button">サンプルに戻す</button>
+        </div>
+        <p class="note">JPEG / PNG / WebP など、ブラウザで開ける画像に対応しています。</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">2</span>水色フィルター</h2>
+        <div class="preset-grid" id="presetGrid">
+          <button class="preset active" type="button" data-preset="clear">
+            <img class="thumb" alt="">
+            <span class="pname">澄んだ水色フィルム</span>
+            <span class="pdesc">爽やかで透明なスカイブルー</span>
+          </button>
+          <button class="preset" type="button" data-preset="rain">
+            <img class="thumb" alt="">
+            <span class="pname">雨上がりエモ</span>
+            <span class="pdesc">淡くしっとり、柔らかコントラスト</span>
+          </button>
+          <button class="preset" type="button" data-preset="soda">
+            <img class="thumb" alt="">
+            <span class="pname">ソーダ＆ホワイト</span>
+            <span class="pdesc">明るく軽やかな水色と白</span>
+          </button>
+          <button class="preset" type="button" data-preset="dusk">
+            <img class="thumb" alt="">
+            <span class="pname">薄暮ペール</span>
+            <span class="pdesc">儚いブルー〜ラベンダー</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">3</span>微調整</h2>
+        <div class="slider">
+          <label for="strength">フィルターの強さ <output id="strengthOut">85%</output></label>
+          <input type="range" id="strength" min="0" max="100" value="85">
+        </div>
+        <div class="slider">
+          <label for="brightness">明るさ <output id="brightnessOut">0</output></label>
+          <input type="range" id="brightness" min="-50" max="50" value="0">
+        </div>
+        <div class="slider">
+          <label for="soft">ふんわり感（光のベール） <output id="softOut">25%</output></label>
+          <input type="range" id="soft" min="0" max="100" value="25">
+        </div>
+        <button id="resetAdjust" class="btn ghost small" type="button">↺ 調整をリセット</button>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">4</span>フレーム</h2>
+        <div class="chips" id="frameChips" role="radiogroup" aria-label="フレーム">
+          <button class="chip active" type="button" data-frame="none"><i class="sw sw-none"></i>なし</button>
+          <button class="chip" type="button" data-frame="white"><i class="sw sw-white"></i>白フチ</button>
+          <button class="chip" type="button" data-frame="pastel"><i class="sw sw-pastel"></i>パステル水色</button>
+          <button class="chip" type="button" data-frame="cheki"><i class="sw sw-cheki"></i>チェキ風</button>
+          <button class="chip" type="button" data-frame="soda"><i class="sw sw-soda"></i>ソーダグラデ</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">5</span>キャプション・日付</h2>
+        <div class="field">
+          <label for="caption">キャプション（任意）</label>
+          <input type="text" id="caption" maxlength="40" placeholder="例：水色の空と、きみと。">
+        </div>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="dateOn"> 日付スタンプを入れる
+          </label>
+          <div class="row">
+            <input type="text" id="dateText" maxlength="20" placeholder="2026.12.09">
+            <button id="todayBtn" class="btn ghost small" type="button">今日</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="datePos">日付の位置</label>
+          <select id="datePos">
+            <option value="photo">写真の右下（フィルム風）</option>
+            <option value="margin">フレーム余白の右下</option>
+          </select>
+          <p class="note">フレーム「なし」のときは写真の上に入ります。</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">6</span>保存する</h2>
+        <div class="field">
+          <label for="exportSize">書き出しサイズ</label>
+          <select id="exportSize">
+            <option value="0">元の解像度のまま</option>
+            <option value="4096">長辺 4096px</option>
+            <option value="2048">長辺 2048px</option>
+            <option value="1080">長辺 1080px（SNS向け）</option>
+          </select>
+        </div>
+        <button id="downloadBtn" class="btn primary wide" type="button">⬇ PNGでダウンロード</button>
+        <p class="note" id="exportNote"></p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>水色おみくじ ＆ 今日のラッキーアイテムメーカー | Mizuiro Studio</title>
+  <meta name="description" content="水色好きのための、やさしいおみくじとラッキーアイテムメーカー。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C32 4 12 28 12 41a20 20 0 0 0 40 0C52 28 32 4 32 4z' fill='%237fcdec'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景：光のゆらぎと泡 -->
+  <div class="bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="caustics"></div>
+    <div class="bubbles" id="bubbles"></div>
+  </div>
+
+  <header class="site-header">
+    <p class="brand">Mizuiro Studio</p>
+    <h1 class="title">
+      水色おみくじ
+      <span class="title-sub">＆ 今日のラッキーアイテムメーカー</span>
+    </h1>
+    <p class="lead">深呼吸して、そっと一枚。<br class="sp">今日のあなたに、やさしい水色の便りを。</p>
+  </header>
+
+  <main class="container">
+    <!-- おみくじを引くエリア -->
+    <section class="glass panel draw-panel" aria-labelledby="drawHeading">
+      <h2 id="drawHeading" class="visually-hidden">おみくじを引く</h2>
+
+      <div class="mode-tabs" role="tablist" aria-label="おみくじのモード">
+        <span class="mode-indicator" aria-hidden="true"></span>
+        <button type="button" class="mode-tab is-active" role="tab" data-mode="daily" aria-selected="true">
+          今日のおみくじ<small>日替わり</small>
+        </button>
+        <button type="button" class="mode-tab" role="tab" data-mode="random" aria-selected="false">
+          気まぐれおみくじ<small>何度でも</small>
+        </button>
+      </div>
+      <p class="mode-note" id="modeNote"></p>
+
+      <div class="stage" id="stage">
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="ripples" id="ripples" aria-hidden="true"></div>
+        <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+        <div class="card3d" id="card">
+          <div class="card-inner">
+            <!-- おもて -->
+            <div class="card-face card-front">
+              <div class="front-shine" aria-hidden="true"></div>
+              <svg class="drop-icon" viewBox="0 0 120 150" aria-hidden="true">
+                <defs>
+                  <linearGradient id="dropGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#e9f8ff"/>
+                    <stop offset="55%" stop-color="#8fd4f0"/>
+                    <stop offset="100%" stop-color="#4fb3df"/>
+                  </linearGradient>
+                  <radialGradient id="dropHi" cx="0.35" cy="0.35" r="0.5">
+                    <stop offset="0%" stop-color="#fff" stop-opacity="0.95"/>
+                    <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <path d="M60 6C60 6 14 62 14 94a46 46 0 0 0 92 0C106 62 60 6 60 6z" fill="url(#dropGrad)" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/>
+                <ellipse cx="44" cy="88" rx="16" ry="24" fill="url(#dropHi)"/>
+                <circle cx="78" cy="112" r="5" fill="#fff" opacity=".7"/>
+              </svg>
+              <p class="front-title">水色おみくじ</p>
+              <p class="front-sub">MIZUIRO OMIKUJI</p>
+            </div>
+            <!-- うら（結果） -->
+            <div class="card-face card-back">
+              <p class="back-label" id="backLabel">今日の運勢</p>
+              <p class="rank-name" id="rankName">—</p>
+              <p class="rank-yomi" id="rankYomi"></p>
+              <div class="rank-level" id="rankLevel" aria-hidden="true"></div>
+              <p class="rank-tagline" id="rankTagline"></p>
+              <p class="back-date" id="backDate"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="draw-btn" id="drawBtn">
+        <span class="draw-btn-label" id="drawBtnLabel">おみくじを引く</span>
+      </button>
+    </section>
+
+    <!-- 結果の詳細 -->
+    <section class="glass panel result-panel" id="resultPanel" hidden aria-live="polite">
+      <div class="result-head">
+        <p class="result-kicker" id="resKicker">今日のメッセージ</p>
+        <h2 class="result-title" id="resTitle"></h2>
+      </div>
+
+      <div class="result-grid">
+        <article class="result-block block-message">
+          <h3 class="block-title"><span class="dot"></span>総合運のひとこと</h3>
+          <p class="message-text" id="resMessage"></p>
+        </article>
+
+        <article class="result-block block-color">
+          <h3 class="block-title"><span class="dot"></span>ラッキー水色</h3>
+          <button type="button" class="swatch-btn" id="swatchBtn" title="クリックでHEXコードをコピー">
+            <span class="swatch" id="resSwatch"></span>
+            <span class="color-info">
+              <span class="color-name" id="resColorName"></span>
+              <span class="color-hex" id="resColorHex"></span>
+              <span class="color-desc" id="resColorDesc"></span>
+            </span>
+            <span class="copy-hint">クリックでコピー</span>
+          </button>
+        </article>
+
+        <article class="result-block block-item">
+          <h3 class="block-title"><span class="dot"></span>ラッキーアイテム</h3>
+          <p class="big-text" id="resItem"></p>
+          <p class="note-text" id="resItemNote"></p>
+        </article>
+
+        <article class="result-block block-action">
+          <h3 class="block-title"><span class="dot"></span>ラッキーアクション <small>1分でできる気分転換</small></h3>
+          <p class="big-text" id="resAction"></p>
+          <p class="note-text" id="resActionNote"></p>
+        </article>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-fav" id="favBtn" aria-pressed="false">
+          <span class="fav-icon" aria-hidden="true">♡</span><span class="fav-label">お気に入りに残す</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="pngBtn">
+          <span aria-hidden="true">⤓</span> 画像で保存（PNG）
+        </button>
+      </div>
+    </section>
+
+    <!-- お気に入り＆履歴 -->
+    <section class="glass panel archive-panel" aria-labelledby="archiveHeading">
+      <div class="archive-head">
+        <h2 id="archiveHeading" class="archive-title">おみくじノート</h2>
+        <div class="archive-tabs" role="tablist" aria-label="保存済みの一覧">
+          <button type="button" class="archive-tab is-active" role="tab" data-tab="favorites" aria-selected="true">
+            お気に入り <span class="count" id="favCount">0</span>
+          </button>
+          <button type="button" class="archive-tab" role="tab" data-tab="history" aria-selected="false">
+            履歴 <span class="count" id="histCount">0</span>
+          </button>
+        </div>
+      </div>
+      <div class="archive-list" id="archiveList"></div>
+      <div class="archive-foot" id="archiveFoot" hidden>
+        <button type="button" class="text-btn" id="clearHistoryBtn">履歴をすべて消す</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© Mizuiro Studio — ここにある言葉は、ぜんぶあなたを応援するためのものです。</p>
+  </footer>
+
+  <!-- 保存済みカードを見返すモーダル -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" data-close aria-label="閉じる">×</button>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-fav" id="modalFavBtn" aria-pressed="false">
+          <span class="fav-icon" aria-hidden="true">♡</span><span class="fav-label">お気に入りに残す</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="modalPngBtn"><span aria-hidden="true">⤓</span> 画像で保存（PNG）</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

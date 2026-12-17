@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mizuiro Sky — 空と雲のジェネレーティブアート＆壁紙メーカー</title>
+  <meta name="description" content="水色好きのための、空と雲のジェネレーティブアート＆壁紙メーカー">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- アート本体 -->
+  <canvas id="sky" aria-label="生成された空と雲のアート"></canvas>
+
+  <!-- カラーコード表示（左上） -->
+  <div id="colorChip" class="glass color-chip">
+    <button id="mainColor" class="main-color" type="button" title="クリックでHEXコードをコピー">
+      <span class="swatch" id="mainSwatch"></span>
+      <span class="meta">
+        <span class="label">MAIN COLOR</span>
+        <span class="hex" id="mainHex">#000000</span>
+      </span>
+    </button>
+    <div class="palette" id="paletteDots" aria-label="空のグラデーションカラー"></div>
+  </div>
+
+  <!-- コントロールパネル（右下） -->
+  <aside id="panel" class="glass panel">
+    <header class="panel-head">
+      <h1><span class="logo">☁</span> Mizuiro Sky</h1>
+      <div class="head-actions">
+        <div class="history" role="group" aria-label="生成履歴">
+          <button id="histBack" class="icon-btn" type="button" title="ひとつ前の空に戻る（←）" aria-label="戻る" disabled>←</button>
+          <span id="histPos" class="hist-pos" title="履歴の位置（最大30件）">1 / 1</span>
+          <button id="histFwd" class="icon-btn" type="button" title="次の空に進む（→）" aria-label="進む" disabled>→</button>
+        </div>
+        <button id="regen" class="icon-btn" type="button" title="同じテーマでもう一枚（Space）">↻</button>
+        <button id="collapse" class="icon-btn" type="button" title="パネルをたたむ / ひらく">－</button>
+      </div>
+    </header>
+
+    <div class="panel-body">
+      <section>
+        <h2>テーマ</h2>
+        <div class="themes" id="themes">
+          <button type="button" data-theme="fantasy" class="theme-btn featured"><span class="dot dot-fantasy"></span>幻想水彩スカイ</button>
+          <button type="button" data-theme="random" class="theme-btn"><span class="dot dot-random"></span>完全ランダム</button>
+          <button type="button" data-theme="clear" class="theme-btn"><span class="dot dot-clear"></span>快晴スカイブルー</button>
+          <button type="button" data-theme="pale" class="theme-btn"><span class="dot dot-pale"></span>透明ペールブルー</button>
+          <button type="button" data-theme="nemophila" class="theme-btn"><span class="dot dot-nemophila"></span>ネモフィラブルー</button>
+          <button type="button" data-theme="soda" class="theme-btn"><span class="dot dot-soda"></span>ソーダフロート</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>雲のかたち</h2>
+        <div class="segmented" id="cloudTypes">
+          <button type="button" data-type="anime" class="active" title="アニメ背景風の立体的なふわふわ雲＋薄い霞雲">ふわふわ</button>
+          <button type="button" data-type="cumulus">入道雲</button>
+          <button type="button" data-type="cirrus">筋雲</button>
+          <button type="button" data-type="pastel">まる雲</button>
+          <button type="button" data-type="auto" title="入道雲・筋雲・まる雲をミックス">ミックス</button>
+        </div>
+      </section>
+
+      <section class="sliders">
+        <label class="slider">
+          <span class="s-head"><span>雲の量</span><output id="amountVal">50</output></span>
+          <input type="range" id="amount" min="0" max="100" value="50">
+        </label>
+        <label class="slider">
+          <span class="s-head"><span>雲のふんわり度</span><output id="softVal">50</output></span>
+          <input type="range" id="soft" min="0" max="100" value="50">
+        </label>
+        <label class="slider">
+          <span class="s-head"><span>空の明るさ</span><output id="brightVal">0</output></span>
+          <input type="range" id="bright" min="-50" max="50" value="0">
+        </label>
+        <label class="slider">
+          <span class="s-head"><span>光のきらめき（光彩）</span><output id="lightVal">60</output></span>
+          <input type="range" id="light" min="0" max="100" value="60">
+        </label>
+      </section>
+
+      <section>
+        <h2>壁紙として保存</h2>
+        <div class="dl-row">
+          <select id="size" aria-label="壁紙サイズ">
+            <option value="1920x1080">PC壁紙（1920×1080）</option>
+            <option value="2560x1440">WQHD（2560×1440）</option>
+            <option value="1170x2532">スマホ壁紙（1170×2532）</option>
+          </select>
+          <button id="dlBtn" class="primary" type="button">PNG保存</button>
+        </div>
+      </section>
+
+      <button id="viewBtn" class="view-btn" type="button">⛶ 全画面鑑賞モード</button>
+      <p class="hint">Space：もう一枚 ／ ←→：履歴 ／ F：鑑賞モード ／ Esc：戻る</p>
+    </div>
+  </aside>
+
+  <!-- 鑑賞モード終了ボタン -->
+  <button id="exitView" class="glass exit-view" type="button" title="鑑賞モードを終了（Esc）">✕ パネルを表示</button>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
