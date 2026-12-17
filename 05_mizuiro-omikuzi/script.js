@@ -287,6 +287,10 @@
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // タッチ端末かどうか（コピー案内の文言を「タップ」に）
+  const isTouch = window.matchMedia('(hover: none)').matches;
+  const COPY_HINT = isTouch ? 'タップでコピー' : 'クリックでコピー';
+  const isNarrow = () => window.matchMedia('(max-width: 768px)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 120) : ms));
 
   const state = {
@@ -520,6 +524,13 @@
     showResult(result);
     renderArchive();
 
+    // スマホ幅では、めくれたあと結果へそっとスクロール
+    if (isNarrow()) {
+      setTimeout(() => {
+        el.resultPanel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }, reduceMotion ? 0 : 450);
+    }
+
     state.busy = false;
     el.drawBtn.disabled = false;
     updateDrawUI();
@@ -615,7 +626,7 @@
               <span class="color-hex">${esc(r.color.hex)}</span>
               <span class="color-desc">${esc(r.color.desc)}</span>
             </span>
-            <span class="copy-hint">クリックでコピー</span>
+            <span class="copy-hint">${COPY_HINT}</span>
           </button>
         </div>
         <div class="result-block">
@@ -958,6 +969,7 @@
      --------------------------------------------------------- */
   function init() {
     makeBubbles();
+    document.querySelectorAll('.copy-hint').forEach((n) => { n.textContent = COPY_HINT; });
     state.last.daily = getTodayStored();
     updateModeUI();
     renderArchive();

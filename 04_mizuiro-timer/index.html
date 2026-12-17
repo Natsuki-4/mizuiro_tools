@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cdeffd">
+  <title>みずいろタイマー</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C22 18 12 30 12 41a20 20 0 0 0 40 0C52 30 42 18 32 4z' fill='%2363c7f0'/%3E%3Cellipse cx='25' cy='40' rx='4' ry='7' fill='%23ffffff' opacity='.6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="clock">
+  <!-- 背景の空と光 -->
+  <div class="sky" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="glow glow-c"></div>
+  </div>
+
+  <main class="app" id="app">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-drop" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4C22 18 12 30 12 41a20 20 0 0 0 40 0C52 30 42 18 32 4z"/>
+        </svg>
+        <span class="brand-name">みずいろタイマー</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="soundBtn" type="button" title="音のオン／オフ (S)" aria-label="音のオン／オフ">
+          <svg class="ico ico-sound-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+          <svg class="ico ico-sound-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none"/></svg>
+        </button>
+        <button class="icon-btn" id="pipBtn" type="button" title="最前面の小窓で表示（対応ブラウザのみ）" aria-label="最前面の小窓で表示" hidden>
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none"/><rect x="12" y="11" width="7" height="6" rx="1.2"/></svg>
+        </button>
+        <button class="icon-btn" id="miniBtn" type="button" title="ミニモード (M)" aria-label="ミニモード切替">
+          <svg class="ico ico-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none"/></svg>
+          <svg class="ico ico-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="設定" aria-label="設定を開く">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" fill="none"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- モード切替 -->
+    <nav class="mode-tabs" role="tablist" aria-label="表示モード">
+      <button class="mode-tab" role="tab" data-mode="clock" type="button">時計</button>
+      <button class="mode-tab" role="tab" data-mode="timer" type="button">ポモドーロ</button>
+      <span class="mode-indicator" aria-hidden="true"></span>
+    </nav>
+
+    <!-- 水のうつわ（メイン表示） -->
+    <section class="vessel" id="vessel" aria-live="off">
+      <div class="water" id="water" aria-hidden="true">
+        <svg class="wave wave-back" viewBox="0 0 1200 60" preserveAspectRatio="none">
+          <path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z"/>
+        </svg>
+        <svg class="wave wave-front" viewBox="0 0 1200 60" preserveAspectRatio="none">
+          <path d="M0 30 Q150 55 300 30 T600 30 T900 30 T1200 30 V60 H0Z"/>
+        </svg>
+        <div class="water-body"></div>
+        <div class="bubbles">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="caustics" aria-hidden="true"></div>
+
+      <div class="vessel-content">
+        <div class="phase-label" id="phaseLabel">いまの時刻</div>
+        <div class="time-display" id="timeDisplay" role="timer" aria-live="off">00:00</div>
+        <div class="sub-display" id="subDisplay">&nbsp;</div>
+      </div>
+
+      <!-- ミニモード専用の操作 -->
+      <div class="mini-controls">
+        <button class="mini-btn" id="miniModeSwap" type="button" title="時計／タイマー切替" aria-label="時計とタイマーを切り替え">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none"/></svg>
+        </button>
+        <button class="mini-btn mini-play" id="miniPlay" type="button" title="開始／一時停止" aria-label="開始／一時停止">
+          <svg class="ico ico-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg class="ico ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg>
+        </button>
+        <button class="mini-btn" id="miniExit" type="button" title="通常表示に戻す" aria-label="通常表示に戻す">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- タイマー操作 -->
+    <section class="timer-panel" id="timerPanel">
+      <div class="phase-chips" role="radiogroup" aria-label="フェーズ">
+        <button class="chip" data-phase="focus" type="button">集中</button>
+        <button class="chip" data-phase="short" type="button">短い休憩</button>
+        <button class="chip" data-phase="long" type="button">長い休憩</button>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" id="resetBtn" type="button" title="リセット (R)" aria-label="リセット">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none"/><path d="M4 4.5v4.5h4.5" fill="none"/></svg>
+        </button>
+        <button class="ctrl-btn play-btn" id="playBtn" type="button" title="開始／一時停止 (Space)" aria-label="開始／一時停止">
+          <svg class="ico ico-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg class="ico ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg>
+        </button>
+        <button class="ctrl-btn" id="skipBtn" type="button" title="次のフェーズへ (N)" aria-label="次のフェーズへスキップ">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M6 5.5v13l9-6.5z"/><rect x="16.5" y="5.5" width="2.5" height="13" rx="1"/></svg>
+        </button>
+      </div>
+
+      <div class="cycle" aria-label="長い休憩までのサイクル">
+        <div class="cycle-dots" id="cycleDots"></div>
+        <span class="cycle-text" id="cycleText"></span>
+      </div>
+    </section>
+
+    <!-- 時計モードの小ネタ -->
+    <section class="clock-panel" id="clockPanel">
+      <label class="toggle-row">
+        <span>秒を表示</span>
+        <input type="checkbox" id="clockSecondsQuick" class="switch">
+      </label>
+    </section>
+
+    <footer class="app-footer">
+      <span class="today-count" id="todayCount">今日の集中: 0回</span>
+      <span class="hint">Space 開始/停止 ・ M ミニ</span>
+    </footer>
+  </main>
+
+  <!-- 設定パネル -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <aside class="sheet" id="settingsSheet" aria-label="設定" aria-hidden="true">
+    <div class="sheet-header">
+      <h2>設定</h2>
+      <button class="icon-btn" id="closeSettings" type="button" aria-label="設定を閉じる">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <h3>タイマーの長さ</h3>
+      <div class="presets">
+        <button class="preset" type="button" data-preset="25,5,15">25 / 5 / 15</button>
+        <button class="preset" type="button" data-preset="50,10,20">50 / 10 / 20</button>
+        <button class="preset" type="button" data-preset="15,3,10">15 / 3 / 10</button>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label" for="focusMin">集中<small>分</small></label>
+          <div class="stepper">
+            <button class="step-btn" type="button" data-target="focusMin" data-step="-1" aria-label="集中を1減らす">−</button>
+            <input type="number" id="focusMin" min="1" max="180" step="1" inputmode="numeric">
+            <button class="step-btn" type="button" data-target="focusMin" data-step="1" aria-label="集中を1増やす">＋</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="shortMin">短い休憩<small>分</small></label>
+          <div class="stepper">
+            <button class="step-btn" type="button" data-target="shortMin" data-step="-1" aria-label="短い休憩を1減らす">−</button>
+            <input type="number" id="shortMin" min="1" max="60" step="1" inputmode="numeric">
+            <button class="step-btn" type="button" data-target="shortMin" data-step="1" aria-label="短い休憩を1増やす">＋</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="longMin">長い休憩<small>分</small></label>
+          <div class="stepper">
+            <button class="step-btn" type="button" data-target="longMin" data-step="-1" aria-label="長い休憩を1減らす">−</button>
+            <input type="number" id="longMin" min="1" max="120" step="1" inputmode="numeric">
+            <button class="step-btn" type="button" data-target="longMin" data-step="1" aria-label="長い休憩を1増やす">＋</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="longEvery">長い休憩の間隔<small>回ごと</small></label>
+          <div class="stepper">
+            <button class="step-btn" type="button" data-target="longEvery" data-step="-1" aria-label="長い休憩の間隔を1減らす">−</button>
+            <input type="number" id="longEvery" min="2" max="12" step="1" inputmode="numeric">
+            <button class="step-btn" type="button" data-target="longEvery" data-step="1" aria-label="長い休憩の間隔を1増やす">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <span>次のフェーズを自動で開始</span>
+        <input type="checkbox" id="autoStart" class="switch">
+      </label>
+
+      <h3>時計</h3>
+      <label class="toggle-row">
+        <span>秒を表示</span>
+        <input type="checkbox" id="clockSeconds" class="switch">
+      </label>
+
+      <h3>お知らせ</h3>
+      <label class="toggle-row">
+        <span>終了時に音を鳴らす</span>
+        <input type="checkbox" id="soundOn" class="switch">
+      </label>
+      <div class="volume-row">
+        <span>音量</span>
+        <input type="range" id="volume" min="0" max="100" step="1">
+        <button class="text-btn" id="testSound" type="button">試聴</button>
+      </div>
+      <label class="toggle-row">
+        <span>デスクトップ通知</span>
+        <input type="checkbox" id="notifyOn" class="switch">
+      </label>
+
+      <h3>記録</h3>
+      <div class="record-row">
+        <span id="recordText">今日の集中: 0回</span>
+        <button class="text-btn" id="resetCount" type="button">今日の回数をリセット</button>
+      </div>
+
+      <p class="note">設定と今日の記録は、このブラウザに自動で保存されます。</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -159,7 +159,7 @@ body {
   box-shadow: 0 12px 36px rgba(40, 110, 150, 0.22);
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  touch-action: pan-y; /* スマホでは写真の上からでも縦スクロールできるように */
 }
 
 .badge {
@@ -514,13 +514,215 @@ input[type="text"]::placeholder { color: #a7c3d4; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- レスポンシブ ---------- */
-@media (max-width: 960px) {
-  .layout { grid-template-columns: 1fr; }
-  .preview { position: static; }
-  .stage { height: 62vh; min-height: 320px; }
+/* ==========================================================
+   レスポンシブ対応
+   ========================================================== */
+
+/* タッチ端末用 / マウス用の表示切り替え */
+.only-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .only-touch { display: block; }
+  .only-pointer { display: none; }
 }
-@media (max-width: 520px) {
-  .app-header, .layout { width: calc(100% - 20px); }
-  .preset-grid { gap: 8px; }
+
+/* ボタン類はダブルタップズームを防いで反応を速く */
+.btn, .chip, .preset, input[type="range"], select, .check {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 比較ボタン・キャンバスは長押しメニューや文字選択を出さない */
+#holdCompare, #previewCanvas {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* タッチ端末ではホバー演出を止める（タップ後に浮いたままになるのを防ぐ） */
+@media (hover: none) {
+  .btn:hover { background: rgba(255, 255, 255, 0.7); box-shadow: none; }
+  .btn.primary:hover { box-shadow: 0 6px 18px rgba(58, 159, 216, 0.38); filter: none; }
+  .preset:hover { transform: none; box-shadow: none; }
+  .preset.active:hover { box-shadow: 0 0 0 3px rgba(108, 198, 238, 0.28), 0 6px 18px rgba(64, 150, 200, 0.2); }
+  .chip:hover { box-shadow: none; }
+  .btn:active, .chip:active, .preset:active { transform: scale(0.97); }
+}
+
+/* 指で操作しやすい大きめのスライダー */
+@media (pointer: coarse) {
+  input[type="range"] { height: 40px; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 8px; }
+  input[type="range"]::-moz-range-track { height: 8px; }
+  input[type="range"]::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -11px; border-width: 3px; }
+  input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-width: 3px; }
+}
+
+/* ---------- タブレット〜（1カラム） ---------- */
+@media (max-width: 960px) {
+  html, body { overflow-x: clip; }
+  /* 縦並び。grid だとプレビューの上部固定（sticky）が効かないので flex に */
+  .layout { display: flex; flex-direction: column; align-items: stretch; }
+  .preview { position: static; }
+  /* プレビュー枠は写真の縦横比に合わせて伸び縮み（--ar は script.js が設定） */
+  .stage {
+    height: auto;
+    aspect-ratio: var(--ar, 3 / 2);
+    min-height: 220px;
+    max-height: 64vh;
+    max-height: 64svh;
+  }
+  /* 1カラム時はプリセットを横4列に */
+  .preset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- スマートフォン（〜768px） ---------- */
+@media (max-width: 768px) {
+  .app-header {
+    width: calc(100% - 20px);
+    margin-top: calc(10px + env(safe-area-inset-top));
+    padding: 12px 16px;
+    gap: 8px;
+    border-radius: 18px;
+  }
+  .logo { width: 34px; height: 34px; }
+  .brand h1 { font-size: 1.2rem; }
+  .sub { font-size: 0.78rem; }
+  .privacy {
+    width: 100%;
+    font-size: 0.72rem;
+    padding: 6px 12px;
+    border-radius: 12px;
+    line-height: 1.45;
+  }
+
+  .layout {
+    width: calc(100% - 20px);
+    margin: 12px auto calc(24px + env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+
+  /* プレビュー：スクロールしても上に残り、スライダーを動かしながら見られる */
+  .preview {
+    padding: 10px;
+    gap: 8px;
+    border-radius: 18px;
+    z-index: 5;
+  }
+  .preview-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .info {
+    padding-left: 2px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .compare .btn { min-height: 44px; font-size: 0.82rem; padding: 6px 10px; }
+  .compare .long { display: none; }
+
+  .stage {
+    padding: 10px;
+    border-radius: 14px;
+    max-height: 52vh;
+    max-height: 52svh;
+  }
+  .badge { top: 8px; left: 8px; font-size: 0.66rem; padding: 3px 10px; }
+  .guide-inner { padding: 14px 18px; margin: 0 12px; border-radius: 16px; }
+  .guide-icon { font-size: 1.5rem; }
+  .guide-title { font-size: 0.95rem; }
+  .guide-text { font-size: 0.8rem; }
+  .guide-note { font-size: 0.7rem; margin-top: 4px; }
+  .hint { font-size: 0.72rem; }
+
+  /* 操作パネル */
+  .panel { padding: 4px 16px 18px; border-radius: 18px; }
+  .block { padding: 18px 0; }
+  .block h2 { font-size: 1rem; margin-bottom: 14px; }
+
+  /* ボタンは指で押しやすい 44px 以上＋間隔 10px */
+  .btn { min-height: 46px; padding: 10px 16px; font-size: 0.92rem; border-radius: 14px; }
+  .btn.small { min-height: 44px; padding: 8px 14px; font-size: 0.84rem; }
+  .btn.wide { min-height: 54px; font-size: 1.02rem; }
+  .row { gap: 10px; }
+  .block:first-child .row .btn { flex: 1 1 0; }
+
+  .preset-grid { gap: 12px; }
+  .preset { padding: 6px 6px 10px; border-radius: 16px; min-height: 44px; }
+  .pname { font-size: 0.84rem; }
+  .pdesc { font-size: 0.7rem; }
+
+  /* スライダー */
+  .slider { margin-bottom: 12px; }
+  .slider label { font-size: 0.88rem; margin-bottom: 0; }
+  #resetAdjust { width: 100%; }
+
+  /* フレーム：押しやすいグリッド */
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+  .chip {
+    min-height: 46px;
+    padding: 8px 12px 8px 8px;
+    font-size: 0.86rem;
+    border-radius: 14px;
+    justify-content: flex-start;
+  }
+  .sw { width: 24px; height: 24px; flex-shrink: 0; }
+
+  /* 入力欄：16px以上で iOS の自動ズームを防ぐ */
+  input[type="text"], select {
+    font-size: 16px;
+    min-height: 46px;
+    border-radius: 14px;
+  }
+  .check { min-height: 44px; font-size: 0.92rem; margin-bottom: 4px; }
+  .check input { width: 22px; height: 22px; }
+  #todayBtn { min-width: 72px; }
+
+  /* トースト：画面幅に収めて、ホームバーに重ならない位置へ */
+  .toast {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    max-width: calc(100% - 32px);
+    width: max-content;
+    text-align: center;
+    border-radius: 16px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .blob { filter: blur(50px); }
+  .b1 { width: 300px; height: 300px; }
+  .b2 { width: 280px; height: 280px; }
+  .b3 { width: 220px; height: 220px; }
+}
+
+/* 幅の狭いスマホ：プリセットは2列の大きめカード */
+@media (max-width: 599px) {
+  .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 縦に余裕があるスマホでは、プレビューを上部に固定して調整しながら確認できるように */
+@media (max-width: 768px) and (min-height: 600px) {
+  .preview {
+    position: sticky;
+    top: calc(6px + env(safe-area-inset-top));
+    background: rgba(255, 255, 255, 0.78);
+  }
+  .stage { max-height: 34vh; max-height: 34svh; min-height: 180px; }
+  .preview .hint { display: none; }
+  /* 文字入力中（キーボード表示中）は固定を解除して入力欄を隠さない */
+  body.typing .preview { position: static; }
+}
+
+/* 小さめのスマホ（〜400px） */
+@media (max-width: 400px) {
+  .app-header, .layout { width: calc(100% - 14px); }
+  .panel { padding: 2px 13px 16px; }
+  .sub { display: none; }
+  .preset-grid { gap: 10px; }
+  .pdesc { display: none; }
+  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chip { font-size: 0.82rem; }
+}
+
+/* 横向きのスマホ：プレビューは画面の高さに収める */
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 500px) {
+  .stage { max-height: 78vh; max-height: 78svh; }
 }

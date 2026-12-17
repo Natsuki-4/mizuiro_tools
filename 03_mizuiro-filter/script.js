@@ -576,6 +576,8 @@
       cv.height = out.height;
     }
     cv.getContext('2d').drawImage(out, 0, 0);
+    // スマホ表示ではプレビュー枠を写真（＋フレーム）の縦横比に合わせる
+    el.stage.style.setProperty('--ar', `${out.width} / ${out.height}`);
 
     el.badge.textContent = before ? 'BEFORE' : 'AFTER';
     el.badge.classList.toggle('before', before);
@@ -812,15 +814,50 @@
     el.holdCompare.classList.remove('pressing');
     requestRender();
   };
-  el.holdCompare.addEventListener('pointerdown', holdOn);
-  el.holdCompare.addEventListener('pointerup', holdOff);
-  el.holdCompare.addEventListener('pointerleave', holdOff);
-  el.holdCompare.addEventListener('pointercancel', holdOff);
-  // キャンバスを押している間も Before
-  el.canvas.addEventListener('pointerdown', (e) => {
-    if (state.source && !state.source.isSample) holdOn(e);
+  el.holdCompare.addEventListener('pointerdown', (e) => {
+    // 指が少しずれても離すまで Before を保つ
+    try { el.holdCompare.setPointerCapture(e.pointerId); } catch (_) { /* 非対応でもOK */ }
+    holdOn(e);
   });
-  window.addEventListener('pointerup', holdOff);
+  el.holdCompare.addEventListener('pointerup', holdOff);
+  el.holdCompare.addEventListener('pointercancel', holdOff);
+  el.holdCompare.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') holdOff();
+  });
+  el.holdCompare.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // キャンバスを押している間も Before
+  // 指の場合はページのスクロールと区別するため、少し長押ししたら切り替える
+  let canvasHoldTimer = 0;
+  let canvasStart = null;
+  const cancelCanvasHold = () => {
+    clearTimeout(canvasHoldTimer);
+    canvasHoldTimer = 0;
+    canvasStart = null;
+  };
+  el.canvas.addEventListener('pointerdown', (e) => {
+    if (!state.source || state.source.isSample) return;
+    if (e.pointerType === 'mouse') { holdOn(e); return; }
+    canvasStart = { x: e.clientX, y: e.clientY };
+    canvasHoldTimer = setTimeout(() => { canvasHoldTimer = 0; holdOn(); }, 180);
+  });
+  el.canvas.addEventListener('pointermove', (e) => {
+    if (canvasStart && canvasHoldTimer &&
+        Math.hypot(e.clientX - canvasStart.x, e.clientY - canvasStart.y) > 10) {
+      cancelCanvasHold();
+    }
+  });
+  el.canvas.addEventListener('pointercancel', () => { cancelCanvasHold(); holdOff(); });
+  el.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('pointerup', () => { cancelCanvasHold(); holdOff(); });
+
+  // 文字入力中（スマホのキーボード表示中）はプレビューの上部固定を解除
+  document.addEventListener('focusin', (e) => {
+    if (e.target.matches('input[type="text"], select')) document.body.classList.add('typing');
+  });
+  document.addEventListener('focusout', (e) => {
+    if (e.target.matches('input[type="text"], select')) document.body.classList.remove('typing');
+  });
   // B キー
   window.addEventListener('keydown', (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
