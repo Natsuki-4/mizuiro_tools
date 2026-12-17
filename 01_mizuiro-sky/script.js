@@ -1066,11 +1066,31 @@
   const canvas = $('sky');
   const ctx = canvas.getContext('2d');
 
+  const stage = $('stage');
+
+  // キャンバスはプレビュー枠（PCでは全画面、スマホでは上部の枠）の大きさに合わせる
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
+    const rect = stage.getBoundingClientRect();
+    const cw = Math.max(1, Math.round(rect.width * dpr));
+    const ch = Math.max(1, Math.round(rect.height * dpr));
+    if (cw === canvas.width && ch === canvas.height) return;
+    canvas.width = cw;
+    canvas.height = ch;
     requestRender();
+  }
+
+  /* ---------------------------------------------------------
+     スマホ表示：プレビュー枠を保存サイズの縦横比にする
+     --------------------------------------------------------- */
+  const mobileMQ = window.matchMedia('(max-width: 768px)');
+  const SIZE_NAMES = { '1920x1080': 'PC壁紙', '2560x1440': 'WQHD', '1170x2532': 'スマホ壁紙' };
+
+  function updatePreviewFrame() {
+    const v = $('size').value;
+    const [w, h] = v.split('x').map(Number);
+    stage.style.setProperty('--ar', (w / h).toFixed(4));
+    $('stageCaption').textContent = `プレビュー：${SIZE_NAMES[v] || ''}（${w}×${h}）の比率`;
   }
 
   let pending = false;
@@ -1346,14 +1366,22 @@
   });
 
   let resizeTimer = null;
-  window.addEventListener('resize', () => {
+  const scheduleResize = () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(resize, 120);
-  });
+  };
+  window.addEventListener('resize', scheduleResize);
+  // プレビュー枠そのもののサイズ変化（縦横比の切替・鑑賞モード・画面回転）にも追従
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleResize).observe(stage);
+  $('size').addEventListener('change', updatePreviewFrame);
 
   /* ---------------------------------------------------------
      起動：すぐに1枚生成して表示
      --------------------------------------------------------- */
+  // スマホの縦画面で開いたときは、保存サイズの初期値を「スマホ壁紙」にする
+  if (mobileMQ.matches && window.innerHeight > window.innerWidth) $('size').value = '1170x2532';
+  updatePreviewFrame();
+
   syncControls();
   generate(true);
   pushHistory(); // 最初の1枚を履歴の1件目に

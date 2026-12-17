@@ -2,26 +2,30 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#cfeefc">
   <title>Mizuiro Sky — 空と雲のジェネレーティブアート＆壁紙メーカー</title>
   <meta name="description" content="水色好きのための、空と雲のジェネレーティブアート＆壁紙メーカー">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- アート本体 -->
-  <canvas id="sky" aria-label="生成された空と雲のアート"></canvas>
-
-  <!-- カラーコード表示（左上） -->
-  <div id="colorChip" class="glass color-chip">
-    <button id="mainColor" class="main-color" type="button" title="クリックでHEXコードをコピー">
-      <span class="swatch" id="mainSwatch"></span>
-      <span class="meta">
-        <span class="label">MAIN COLOR</span>
-        <span class="hex" id="mainHex">#000000</span>
-      </span>
-    </button>
-    <div class="palette" id="paletteDots" aria-label="空のグラデーションカラー"></div>
-  </div>
+  <!-- アート本体（PC：全画面 ／ スマホ：上部のプレビュー枠） -->
+  <main id="stage" class="stage">
+    <canvas id="sky" aria-label="生成された空と雲のアート"></canvas>
+  
+    <!-- カラーコード表示（左上） -->
+    <div id="colorChip" class="glass color-chip">
+      <button id="mainColor" class="main-color" type="button" title="クリックでHEXコードをコピー">
+        <span class="swatch" id="mainSwatch"></span>
+        <span class="meta">
+          <span class="label">MAIN COLOR</span>
+          <span class="hex" id="mainHex">#000000</span>
+        </span>
+      </button>
+      <div class="palette" id="paletteDots" aria-label="空のグラデーションカラー"></div>
+    </div>
+  </main>
+  <p id="stageCaption" class="stage-caption" aria-live="polite"></p>
 
   <!-- コントロールパネル（右下） -->
   <aside id="panel" class="glass panel">

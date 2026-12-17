@@ -32,13 +32,20 @@ html, body {
 button, select, input { font-family: inherit; color: inherit; }
 button { cursor: pointer; }
 
-#sky {
+/* アート本体：PCでは全画面 */
+.stage {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  overflow: hidden;
+}
+#sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
 }
+.stage-caption { display: none; }
 
 /* ---------- Glass ---------- */
 .glass {
@@ -51,7 +58,7 @@ button { cursor: pointer; }
 
 /* ---------- カラーチップ（左上） ---------- */
 .color-chip {
-  position: fixed;
+  position: absolute;
   top: 16px;
   left: 16px;
   z-index: 10;
@@ -419,15 +426,125 @@ body.view-mode:not(.show-exit) { cursor: none; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- スマホ ---------- */
-@media (max-width: 560px) {
-  .panel {
-    right: 50%;
-    transform: translateX(50%);
-    bottom: 10px;
-    max-height: 62vh;
+/* =========================================================
+   スマホ・タブレット（〜768px）
+   プレビュー枠（上）とコントロールパネル（下）を縦に並べる
+   ========================================================= */
+@media (max-width: 768px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
-  body.view-mode .panel { transform: translate(50%, 12px); }
-  .color-chip { top: 10px; left: 10px; }
-  .toast { bottom: auto; top: 64px; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+             max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, #d6f0fd 0%, #eaf7fe 45%, #f6fbff 100%);
+  }
+
+  /* プレビュー枠：保存サイズの縦横比（--ar）で表示。縦長でも画面の約62%の高さに収める */
+  .stage {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: min(100%, calc(62vh * var(--ar, 1.7778)));
+    width: min(100%, calc(62svh * var(--ar, 1.7778)));
+    aspect-ratio: var(--ar, 1.7778);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, .8);
+    box-shadow: 0 10px 30px rgba(38, 110, 160, .22);
+  }
+  .stage-caption {
+    display: block;
+    margin: -2px 0 0;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: .04em;
+  }
+
+  /* カラー表示：細いプレビューでも収まるようラベルを省いてコンパクトに */
+  .color-chip { top: 8px; left: 8px; max-width: calc(100% - 16px); padding: 3px 8px 3px 3px; gap: 6px; }
+  .main-color { min-height: 36px; gap: 6px; }
+  .swatch { width: 26px; height: 26px; }
+  .label { display: none; }
+  .hex { font-size: 12px; }
+  .palette { gap: 7px; padding-left: 6px; }
+  .palette button { width: 20px; height: 20px; }       /* タップしやすい大きさに */
+
+  /* コントロールパネル：画面下に固定せず、プレビューの下に通常配置 */
+  .panel {
+    position: static;
+    width: 100%;
+    max-width: 560px;
+    max-height: none;
+    overflow: visible;
+    padding: 14px 14px 12px;
+    transform: none;
+  }
+  .panel-head { flex-wrap: wrap; row-gap: 8px; }
+  .panel-head h1 { font-size: 15px; }
+  .icon-btn { width: 40px; height: 40px; font-size: 17px; }
+  .history .icon-btn { width: 40px; height: 40px; font-size: 16px; }
+  .head-actions { gap: 8px; }
+
+  .panel section { margin-bottom: 16px; }
+  .panel h2 { font-size: 11.5px; margin-bottom: 8px; }
+
+  .themes { gap: 8px; }
+  .theme-btn { min-height: 46px; padding: 10px 12px; font-size: 13px; border-radius: 14px; }
+  .dot { width: 18px; height: 18px; }
+
+  .segmented { gap: 4px; padding: 4px; }
+  .segmented button { min-height: 42px; font-size: 12.5px; }
+
+  .sliders { gap: 14px; }
+  .s-head { font-size: 13px; margin-bottom: 4px; }
+  .s-head output { font-size: 12px; }
+  input[type="range"] { height: 34px; }                 /* 指でつかみやすい当たり判定 */
+  input[type="range"]::-webkit-slider-runnable-track { height: 8px; }
+  input[type="range"]::-moz-range-track { height: 8px; }
+  input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -10px; }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+
+  .dl-row { gap: 8px; }
+  .dl-row select { min-height: 48px; font-size: 14px; padding: 10px 12px; border-radius: 12px; }
+  .primary { min-height: 48px; padding: 10px 18px; font-size: 14px; border-radius: 12px; }
+  .view-btn { min-height: 48px; font-size: 14px; }
+
+  .toast { bottom: max(20px, env(safe-area-inset-bottom)); top: auto; }
+
+  /* 鑑賞モード：スマホでも画面いっぱいにアートを表示 */
+  body.view-mode { overflow: hidden; }
+  body.view-mode .stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border: 0;
+    z-index: 15;
+  }
+  body.view-mode .panel { transform: translateY(12px); }
+  body.view-mode .stage-caption { visibility: hidden; }
+}
+
+/* 小さいスマホ（〜420px）：ヘッダーを2段にして詰まりを防ぐ */
+@media (max-width: 420px) {
+  .panel-head h1 { width: 100%; }
+  .head-actions { width: 100%; justify-content: space-between; }
+  .history { margin-right: 0; padding-right: 0; border-right: 0; gap: 8px; }
+  .theme-btn { font-size: 12.5px; padding: 10px 8px; gap: 6px; }
+  .segmented button { font-size: 12px; }
+}
+
+/* タッチ端末ではキーボードショートカットの案内を隠す */
+@media (hover: none) {
+  .hint { display: none; }
+  .icon-btn:hover { transform: none; }
 }
