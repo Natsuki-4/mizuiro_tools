@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#e4f5fd">
+  <title>水色おでかけ帳 ｜ Mizuiro Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景のふわふわバブル -->
+  <div class="bg" aria-hidden="true">
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+    <span class="bubble b4"></span>
+  </div>
+
+  <div class="app">
+    <!-- ========== サイドバー：しおり一覧 ========== -->
+    <aside class="sidebar glass">
+      <header class="brand">
+        <div class="brand-mark">🩵</div>
+        <div>
+          <p class="brand-sub">Mizuiro Studio</p>
+          <h1 class="brand-title">水色おでかけ帳</h1>
+        </div>
+      </header>
+
+      <button class="btn btn-primary btn-block" id="btnNewTrip">＋ 新しいしおりを作る</button>
+
+      <div class="list-head">
+        <h2>しおり一覧</h2>
+        <span class="count" id="tripCount">0件</span>
+      </div>
+
+      <ul class="trip-list" id="tripList"></ul>
+
+      <footer class="side-foot">
+        <p class="side-foot-label">データの書き出し／読み込み</p>
+        <div class="io-buttons">
+          <button class="btn btn-ghost btn-sm" id="btnExportAll" title="すべてのしおりをJSONで保存">⤓ 全部書き出す</button>
+          <button class="btn btn-ghost btn-sm" id="btnImport" title="JSONファイルから読み込む">⤒ 読み込む</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <p class="autosave-note">✓ ブラウザに自動保存されます</p>
+      </footer>
+    </aside>
+
+    <!-- ========== メイン：しおり詳細 ========== -->
+    <main class="main" id="main">
+      <!-- 空のとき -->
+      <section class="empty glass" id="emptyView" hidden>
+        <div class="empty-icon">☁️</div>
+        <h2>しおりを選んでね</h2>
+        <p>左の一覧からしおりを選ぶか、<br>「＋ 新しいしおりを作る」から始めましょう。</p>
+      </section>
+
+      <!-- 詳細 -->
+      <section class="detail" id="detailView" hidden>
+        <header class="detail-head glass" id="detailHead">
+          <div class="detail-icon" id="detailIcon">🌊</div>
+          <div class="detail-info">
+            <h2 class="detail-title" id="detailTitle"></h2>
+            <p class="detail-date" id="detailDate"></p>
+            <p class="detail-desc" id="detailDesc"></p>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-ghost btn-sm" id="btnEditTrip">✎ 編集</button>
+            <button class="btn btn-ghost btn-sm" id="btnExportOne">⤓ <span class="lbl-long">このしおりを</span>書き出す</button>
+          </div>
+        </header>
+
+        <nav class="tabs glass" role="tablist">
+          <button class="tab is-active" data-tab="schedule" role="tab"><span class="tab-icon">🗺️</span><span class="tab-label-long">予定・立ち寄りスポット</span><span class="tab-label-short">予定・スポット</span></button>
+          <button class="tab" data-tab="items" role="tab"><span class="tab-icon">🎒</span><span class="tab-label-long">持ち物チェック</span><span class="tab-label-short">持ち物</span></button>
+          <button class="tab" data-tab="memory" role="tab"><span class="tab-icon">📷</span><span class="tab-label-long">思い出メモ</span><span class="tab-label-short">思い出</span></button>
+          <span class="tab-indicator" id="tabIndicator"></span>
+        </nav>
+
+        <!-- ① 予定 -->
+        <div class="panel glass" id="panel-schedule">
+          <div class="panel-head">
+            <div>
+              <h3>予定・立ち寄りスポット</h3>
+              <p class="panel-sub"><span class="hint-mouse">ドラッグ、または ▲▼ で順番を入れ替えられます</span><span class="hint-touch">▲▼ ボタンで順番を入れ替えられます</span></p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnAddSchedule">＋ 予定を追加</button>
+          </div>
+          <ol class="timeline" id="scheduleList"></ol>
+        </div>
+
+        <!-- ② 持ち物 -->
+        <div class="panel glass" id="panel-items" hidden>
+          <div class="panel-head">
+            <div>
+              <h3>持ち物チェックリスト</h3>
+              <p class="panel-sub" id="itemsSummary"></p>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnResetItems">↺ チェックをすべて外す</button>
+          </div>
+
+          <div class="progress">
+            <div class="progress-bar"><span id="progressFill"></span></div>
+            <span class="progress-text" id="progressText">0%</span>
+          </div>
+          <p class="complete-msg" id="completeMsg" hidden>🎉 準備ばっちり！いってらっしゃい 🩵</p>
+
+          <form class="item-form" id="itemForm" autocomplete="off">
+            <input type="text" id="itemName" placeholder="持ち物を入力（例: 日焼け止め）" required maxlength="60">
+            <input type="text" id="itemCategory" list="categoryOptions" placeholder="カテゴリ" maxlength="20">
+            <datalist id="categoryOptions"></datalist>
+            <button class="btn btn-primary btn-sm" type="submit">＋ 追加</button>
+          </form>
+
+          <div class="item-groups" id="itemGroups"></div>
+        </div>
+
+        <!-- ③ 思い出 -->
+        <div class="panel glass" id="panel-memory" hidden>
+          <div class="panel-head">
+            <div>
+              <h3>思い出・ふりかえりメモ</h3>
+              <p class="panel-sub">書いたそばから自動で保存されます <span class="saved-badge" id="savedBadge">保存しました ✓</span></p>
+            </div>
+          </div>
+
+          <div class="mood-row">
+            <div class="mood-block">
+              <p class="field-label">今日のきもち</p>
+              <div class="chip-group" id="moodGroup"></div>
+            </div>
+            <div class="mood-block">
+              <p class="field-label">おてんき</p>
+              <div class="chip-group" id="weatherGroup"></div>
+            </div>
+          </div>
+
+          <div class="memo-grid">
+            <label class="memo-card">
+              <span class="memo-title">✨ 今日のベストシーン</span>
+              <textarea data-memo="best" rows="4" placeholder="いちばん心が動いた瞬間は？"></textarea>
+            </label>
+            <label class="memo-card">
+              <span class="memo-title">💬 心に残ったひとこと</span>
+              <textarea data-memo="words" rows="4" placeholder="誰かの言葉、看板の文字、自分のつぶやき…"></textarea>
+            </label>
+            <label class="memo-card">
+              <span class="memo-title">🔁 また行きたい場所・次回のメモ</span>
+              <textarea data-memo="next" rows="4" placeholder="次はここに寄りたい、これを持っていけばよかった…"></textarea>
+            </label>
+            <label class="memo-card">
+              <span class="memo-title">🩵 見つけた水色</span>
+              <textarea data-memo="blue" rows="4" placeholder="空、海、ガラス、ソーダ…今日出会った水色たち"></textarea>
+            </label>
+            <label class="memo-card memo-wide">
+              <span class="memo-title">📝 自由メモ・日記</span>
+              <textarea data-memo="free" rows="6" placeholder="ゆっくり、思いつくままに。"></textarea>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== モーダル：しおり作成・編集 ========== -->
+  <dialog class="modal glass" id="tripModal">
+    <form method="dialog" id="tripForm" autocomplete="off">
+      <h3 class="modal-title" id="tripModalTitle">新しいしおり</h3>
+
+      <label class="field">
+        <span class="field-label">タイトル</span>
+        <input type="text" id="tripTitle" required maxlength="50" placeholder="例: 水色の海と空のさんぽ">
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">はじまり</span>
+          <input type="date" id="tripStart">
+        </label>
+        <label class="field">
+          <span class="field-label">おわり</span>
+          <input type="date" id="tripEnd">
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field-label">ひとことメモ（任意）</span>
+        <input type="text" id="tripDesc" maxlength="80" placeholder="例: 海辺の街でのんびり、ソーダを飲む日">
+      </label>
+
+      <div class="field">
+        <span class="field-label">テーマカラー</span>
+        <div class="swatches" id="colorSwatches"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">アイコン</span>
+        <div class="icon-picks" id="iconPicks"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>キャンセル</button>
+        <button type="submit" class="btn btn-primary" id="tripSubmit">作成する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== モーダル：予定の追加・編集 ========== -->
+  <dialog class="modal glass" id="scheduleModal">
+    <form method="dialog" id="scheduleForm" autocomplete="off">
+      <h3 class="modal-title" id="scheduleModalTitle">予定を追加</h3>
+
+      <div class="field-row">
+        <label class="field field-narrow">
+          <span class="field-label">時刻（任意）</span>
+          <input type="time" id="schTime">
+        </label>
+        <label class="field">
+          <span class="field-label">日付（任意）</span>
+          <input type="date" id="schDate">
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field-label">やること・予定</span>
+        <input type="text" id="schTitle" required maxlength="60" placeholder="例: 海辺のカフェでクリームソーダ">
+      </label>
+
+      <label class="field">
+        <span class="field-label">場所・スポット（任意）</span>
+        <input type="text" id="schPlace" maxlength="60" placeholder="例: 〇〇海岸 / △△駅">
+      </label>
+
+      <label class="field">
+        <span class="field-label">メモ（任意）</span>
+        <textarea id="schMemo" rows="3" maxlength="400" placeholder="予約のこと、行き方、食べたいもの…"></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>キャンセル</button>
+        <button type="submit" class="btn btn-primary" id="schSubmit">追加する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== モーダル：確認 ========== -->
+  <dialog class="modal modal-sm glass" id="confirmModal">
+    <form method="dialog">
+      <h3 class="modal-title" id="confirmTitle">確認</h3>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="modal-actions" id="confirmActions"></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
