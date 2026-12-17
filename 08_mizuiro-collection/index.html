@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d8f1fc">
+  <meta name="description" content="水色好きのためのコレクション棚・ギャラリー帳">
+  <title>水色コレクション棚 | Mizuiro Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景のやわらかい光 -->
+  <div class="bg-layer" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <header class="app-header glass">
+    <div class="brand">
+      <p class="brand-sub">Mizuiro Studio</p>
+      <h1 class="brand-title"><span class="brand-drop" aria-hidden="true">💧</span>水色コレクション棚</h1>
+      <p class="brand-lead">お気に入りの水色たちを、そっと飾っておくギャラリー帳</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btnAdd" class="btn btn-primary"><span aria-hidden="true">＋</span> 追加</button>
+      <button type="button" id="btnExport" class="btn btn-glass"><span aria-hidden="true">⇩</span> 書き出し</button>
+      <button type="button" id="btnImport" class="btn btn-glass"><span aria-hidden="true">⇧</span> 読み込み</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls glass" aria-label="絞り込みと並び替え">
+      <div class="search-row">
+        <label class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <span class="sr-only">キーワード検索</span>
+          <input type="search" id="searchInput" placeholder="名前・メモから検索" autocomplete="off">
+        </label>
+        <label class="sort-box">
+          <span class="sr-only">並び替え</span>
+          <select id="sortSelect">
+            <option value="new">新しく飾った順</option>
+            <option value="date-desc">お迎え日（新しい順）</option>
+            <option value="date-asc">お迎え日（古い順）</option>
+            <option value="name">名前順</option>
+          </select>
+        </label>
+      </div>
+      <div id="filterChips" class="chips" role="group" aria-label="カテゴリで絞り込み"></div>
+    </section>
+
+    <p id="stats" class="stats" aria-live="polite"></p>
+
+    <section id="shelf" class="shelf" aria-label="コレクション棚"></section>
+
+    <div id="emptyState" class="empty glass" hidden>
+      <div class="empty-icon" aria-hidden="true">🫙</div>
+      <p id="emptyText" class="empty-text"></p>
+      <button type="button" id="emptyAdd" class="btn btn-primary">＋ アイテムを追加</button>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p id="storageInfo" class="storage-info"></p>
+    <p>© Mizuiro Studio</p>
+  </footer>
+
+  <!-- 詳細モーダル -->
+  <div id="detailModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel modal-wide glass" role="dialog" aria-modal="true" aria-labelledby="detailName" tabindex="-1">
+      <div class="modal-head">
+        <span id="detailTag" class="tag tag-lg"></span>
+        <button type="button" class="icon-btn" data-close aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-layout">
+          <div id="detailMedia" class="detail-media"></div>
+          <div class="detail-info">
+            <div class="detail-title-row">
+              <h2 id="detailName" class="detail-name"></h2>
+              <button type="button" id="detailFav" class="fav-btn fav-inline"></button>
+            </div>
+            <dl class="detail-list">
+              <div><dt>お迎え日</dt><dd id="detailDate"></dd></div>
+              <div><dt>入手元</dt><dd id="detailSource"></dd></div>
+            </dl>
+            <div class="detail-memo-box">
+              <p class="detail-memo-label">思い出メモ</p>
+              <p id="detailMemo" class="detail-memo"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="detailDelete" class="btn btn-danger">削除</button>
+        <span class="spacer"></span>
+        <button type="button" id="detailEdit" class="btn btn-glass">編集する</button>
+        <button type="button" class="btn btn-primary" data-close>閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 追加・編集モーダル -->
+  <div id="editModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel glass" role="dialog" aria-modal="true" aria-labelledby="editTitle" tabindex="-1">
+      <div class="modal-head">
+        <h2 id="editTitle" class="modal-title">アイテムを追加</h2>
+        <button type="button" class="icon-btn" data-close aria-label="閉じる">×</button>
+      </div>
+      <form id="editForm" class="modal-form" novalidate>
+        <div class="modal-body">
+          <div class="image-picker">
+            <div id="imagePreview" class="image-preview"></div>
+            <div class="image-picker-side">
+              <label class="btn btn-glass btn-sm file-label">
+                📷 画像を選ぶ
+                <input type="file" id="imageInput" accept="image/*" class="sr-only">
+              </label>
+              <button type="button" id="btnRemoveImage" class="btn btn-ghost btn-sm">画像を外す</button>
+              <p class="hint">長辺560pxに自動で縮小・圧縮して保存します</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fName">アイテム名 <span class="req">必須</span></label>
+            <input type="text" id="fName" maxlength="60" required placeholder="例：水色くまのぬいぐるみ">
+            <p id="nameError" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fCategory">カテゴリ</label>
+              <select id="fCategory"></select>
+            </div>
+            <div class="field">
+              <label for="fDate">お迎え日</label>
+              <input type="date" id="fDate">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fSource">購入場所・入手元 <span class="opt">任意</span></label>
+            <input type="text" id="fSource" maxlength="80" placeholder="例：駅前の雑貨屋さん">
+          </div>
+
+          <div class="field">
+            <label class="fav-toggle">
+              <input type="checkbox" id="fFav">
+              <span class="fav-toggle-ui"><span class="fav-toggle-heart" aria-hidden="true"></span>お気に入りにする</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="fMemo">思い出メモ</label>
+            <textarea id="fMemo" rows="4" maxlength="2000" placeholder="お迎えした日のこと、好きなところなど"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close>キャンセル</button>
+          <span class="spacer"></span>
+          <button type="submit" class="btn btn-primary">棚に保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 確認ダイアログ -->
+  <div id="choiceModal" class="modal modal-top" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel modal-small glass" role="alertdialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceMessage" tabindex="-1">
+      <div class="modal-head">
+        <h2 id="choiceTitle" class="modal-title"></h2>
+      </div>
+      <div class="modal-body">
+        <p id="choiceMessage" class="choice-message"></p>
+      </div>
+      <div id="choiceActions" class="modal-foot choice-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
