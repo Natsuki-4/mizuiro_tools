@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mizuiro Studio — ホームポータル</title>
+  <meta name="description" content="Mizuiro Studio の水色Webアプリをまとめて起動できるホームポータル">
+  <meta name="theme-color" content="#cfeefc">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2389d4f5'/%3E%3Cstop offset='1' stop-color='%233aa8e0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 6C32 6 12 30 12 42a20 20 0 0 0 40 0C52 30 32 6 32 6z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- 背景：グラデーション＋漂う泡と光 -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__glow bg__glow--1"></div>
+    <div class="bg__glow bg__glow--2"></div>
+    <div class="bg__glow bg__glow--3"></div>
+    <div class="bubbles" id="bubbles"></div>
+  </div>
+
+  <div class="page">
+    <!-- ヘッダー＆挨拶 -->
+    <header class="hero glass">
+      <div class="hero__brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a6e1fa"/>
+              <stop offset="1" stop-color="#3aa8e0"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 5C32 5 11 30 11 42a21 21 0 0 0 42 0C53 30 32 5 32 5z" fill="url(#logoGrad)"/>
+          <path d="M22 41a10 10 0 0 0 8 10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+        </svg>
+        <div>
+          <h1 class="hero__title">Mizuiro Studio</h1>
+          <p class="hero__sub">水色のちいさなWebアプリたち</p>
+        </div>
+      </div>
+
+      <div class="hero__greet">
+        <p class="greet__hello" id="greetHello">こんにちは</p>
+        <p class="greet__msg" id="greetMsg">今日もやさしい一日になりますように。</p>
+      </div>
+
+      <div class="hero__clock" aria-live="off">
+        <time class="clock__time" id="clockTime">--:--</time>
+        <span class="clock__date" id="clockDate">----年--月--日</span>
+      </div>
+    </header>
+
+    <!-- お気に入り・最近開いたアプリ（クイックアクセス） -->
+    <section class="quick" id="quickArea" aria-label="クイックアクセス">
+      <div class="quick__row" id="quickFavRow" hidden>
+        <h2 class="quick__label"><span aria-hidden="true">★</span> お気に入り</h2>
+        <div class="chips" id="quickFav"></div>
+      </div>
+      <div class="quick__row" id="quickRecentRow" hidden>
+        <h2 class="quick__label"><span aria-hidden="true">🕊️</span> 最近開いたアプリ</h2>
+        <div class="chips" id="quickRecent"></div>
+        <button type="button" class="link-btn" id="clearRecent">履歴をクリア</button>
+      </div>
+    </section>
+
+    <!-- タブ＆検索＆設定 -->
+    <nav class="toolbar glass" aria-label="アプリの絞り込み">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" class="tab is-active" data-filter="all" aria-selected="true">すべて</button>
+        <button type="button" role="tab" class="tab" data-filter="vol1" aria-selected="false">第1弾</button>
+        <button type="button" role="tab" class="tab" data-filter="vol2" aria-selected="false">第2弾</button>
+        <button type="button" role="tab" class="tab" data-filter="fav" aria-selected="false">お気に入り <span aria-hidden="true">★</span></button>
+      </div>
+
+      <div class="toolbar__right">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="visually-hidden">アプリを検索</span>
+          <input type="search" id="searchInput" placeholder="アプリ名・説明で検索" autocomplete="off">
+        </label>
+
+        <label class="toggle" title="アプリを新しいタブで開く">
+          <input type="checkbox" id="newTabToggle">
+          <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          <span class="toggle__text">新しいタブで開く</span>
+        </label>
+      </div>
+    </nav>
+
+    <!-- アプリカード一覧 -->
+    <main>
+      <p class="result-info" id="resultInfo" aria-live="polite"></p>
+      <div class="grid" id="appGrid"></div>
+      <div class="empty glass" id="emptyState" hidden>
+        <p class="empty__icon" aria-hidden="true">🫧</p>
+        <p class="empty__text" id="emptyText">見つかりませんでした。</p>
+      </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="footer">
+      <p>Mizuiro Studio — Local-first Web Ecosystem</p>
+      <a class="footer__gh" href="https://github.com/Natsuki-4/mizuiro_tools" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </footer>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
