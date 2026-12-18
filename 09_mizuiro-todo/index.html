@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cfeefc">
+  <meta name="description" content="水色好きのための、がんばりすぎないやることリスト">
+  <title>水色やることリスト ｜ ほっとひと息ToDo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 背景のふんわり水色の泡 -->
+  <div class="bg" aria-hidden="true">
+    <span class="bg-orb orb1"></span>
+    <span class="bg-orb orb2"></span>
+    <span class="bg-orb orb3"></span>
+  </div>
+
+  <div class="app">
+    <header class="app-header">
+      <p class="brand">Mizuiro Studio</p>
+      <h1 class="title">水色やることリスト</h1>
+      <p class="subtitle">ほっとひと息ToDo ― がんばりすぎない、で大丈夫。</p>
+    </header>
+
+    <!-- ほっとひと息メーター -->
+    <section class="glass meter" aria-labelledby="meterTitle">
+      <div class="meter-head">
+        <h2 id="meterTitle" class="section-title">ほっとひと息メーター</h2>
+        <div class="seg" role="group" aria-label="メーターの対象">
+          <button type="button" class="seg-btn is-active" data-meter="today">今日じゅう</button>
+          <button type="button" class="seg-btn" data-meter="all">ぜんぶ</button>
+        </div>
+      </div>
+      <div class="meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterBar">
+        <div class="meter-fill" id="meterFill"><span class="meter-shine"></span></div>
+      </div>
+      <div class="meter-foot">
+        <p class="meter-count" id="meterCount">0 / 0</p>
+        <p class="meter-msg" id="meterMsg">ゆっくりいこ〜</p>
+      </div>
+    </section>
+
+    <!-- タスク追加 -->
+    <section class="glass add" aria-labelledby="addTitle">
+      <h2 id="addTitle" class="sr-only">やることを追加</h2>
+      <form id="addForm" class="add-form" autocomplete="off">
+        <div class="add-row">
+          <label for="addTitleInput" class="sr-only">やること</label>
+          <input id="addTitleInput" class="input input-title" type="text" maxlength="80"
+                 placeholder="やること（例: 洗濯物をたたむ）" required>
+          <button type="submit" class="btn btn-primary btn-add" aria-label="追加する">
+            <span class="plus" aria-hidden="true">＋</span><span class="btn-add-label">追加</span>
+          </button>
+        </div>
+        <div class="add-row add-options">
+          <label class="field">
+            <span class="field-label">区分</span>
+            <select id="addPriority" class="input select">
+              <option value="today">今日じゅう</option>
+              <option value="maybe" selected>できれば</option>
+              <option value="someday">いつか</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">カテゴリ</span>
+            <select id="addCategory" class="input select">
+              <option value="home">おうち</option>
+              <option value="work">おしごと</option>
+              <option value="shopping">おかいもの</option>
+              <option value="me">じぶん時間</option>
+              <option value="other" selected>その他</option>
+            </select>
+          </label>
+        </div>
+        <label for="addMemo" class="sr-only">ひとことメモ</label>
+        <input id="addMemo" class="input input-memo" type="text" maxlength="120" placeholder="ひとことメモ（なくてもOK）">
+      </form>
+    </section>
+
+    <!-- 絞り込み -->
+    <section class="glass filters" aria-label="表示の切り替え">
+      <div class="tabs" role="tablist" aria-label="状態">
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-status="all">すべて</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-status="active">未完了</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-status="done">完了済み</button>
+      </div>
+      <div class="chip-row" aria-label="区分で絞り込み">
+        <span class="chip-label">区分</span>
+        <div class="chips" id="priorityChips">
+          <button type="button" class="chip is-active" data-priority="all">ぜんぶ</button>
+          <button type="button" class="chip" data-priority="today">今日じゅう</button>
+          <button type="button" class="chip" data-priority="maybe">できれば</button>
+          <button type="button" class="chip" data-priority="someday">いつか</button>
+        </div>
+      </div>
+      <div class="chip-row" aria-label="カテゴリで絞り込み">
+        <span class="chip-label">カテゴリ</span>
+        <div class="chips" id="categoryChips">
+          <button type="button" class="chip is-active" data-category="all">ぜんぶ</button>
+          <button type="button" class="chip" data-category="home">おうち</button>
+          <button type="button" class="chip" data-category="work">おしごと</button>
+          <button type="button" class="chip" data-category="shopping">おかいもの</button>
+          <button type="button" class="chip" data-category="me">じぶん時間</button>
+          <button type="button" class="chip" data-category="other">その他</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- リスト -->
+    <section class="list-wrap" aria-labelledby="listTitle">
+      <div class="list-head">
+        <h2 id="listTitle" class="section-title">やることリスト <span class="list-count" id="listCount"></span></h2>
+        <button type="button" class="btn btn-ghost btn-small" id="clearDoneBtn">完了済みを整理</button>
+      </div>
+      <ul class="task-list" id="taskList" aria-live="polite"></ul>
+      <div class="empty glass" id="emptyState" hidden>
+        <p class="empty-icon" aria-hidden="true">☁︎</p>
+        <p class="empty-text" id="emptyText">ここには何もないみたい。ひと休みしよ〜</p>
+      </div>
+    </section>
+
+    <!-- バックアップ -->
+    <section class="glass backup" aria-labelledby="backupTitle">
+      <h2 id="backupTitle" class="section-title">バックアップ</h2>
+      <p class="backup-note">データはこのブラウザに自動保存されます。別の端末へ移すときは書き出し → 読み込みでどうぞ。</p>
+      <div class="backup-btns">
+        <button type="button" class="btn btn-ghost" id="exportBtn">書き出し（JSON）</button>
+        <button type="button" class="btn btn-ghost" id="importBtn">読み込み（JSON）</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>© Mizuiro Studio ・ 深呼吸して、ひとつずつ。</p>
+    </footer>
+  </div>
+
+  <!-- 編集ダイアログ -->
+  <dialog id="editDialog" class="dialog glass">
+    <form method="dialog" id="editForm" class="dialog-form">
+      <h2 class="dialog-title">やることを編集</h2>
+      <label class="field field-block">
+        <span class="field-label">やること</span>
+        <input id="editTitle" class="input" type="text" maxlength="80" required>
+      </label>
+      <div class="add-row add-options">
+        <label class="field">
+          <span class="field-label">区分</span>
+          <select id="editPriority" class="input select">
+            <option value="today">今日じゅう</option>
+            <option value="maybe">できれば</option>
+            <option value="someday">いつか</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">カテゴリ</span>
+          <select id="editCategory" class="input select">
+            <option value="home">おうち</option>
+            <option value="work">おしごと</option>
+            <option value="shopping">おかいもの</option>
+            <option value="me">じぶん時間</option>
+            <option value="other">その他</option>
+          </select>
+        </label>
+      </div>
+      <label class="field field-block">
+        <span class="field-label">ひとことメモ</span>
+        <input id="editMemo" class="input" type="text" maxlength="120" placeholder="なくてもOK">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="editCancel">やめとく</button>
+        <button type="submit" class="btn btn-primary" id="editSave" value="save">保存する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 確認ダイアログ -->
+  <dialog id="confirmDialog" class="dialog glass">
+    <form method="dialog" class="dialog-form">
+      <h2 class="dialog-title" id="confirmTitle">確認</h2>
+      <p class="dialog-text" id="confirmText"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-ghost" value="cancel">やめとく</button>
+        <button type="submit" class="btn btn-primary" value="ok" id="confirmOk">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ねぎらいメッセージ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- しずく・泡のレイヤー -->
+  <div class="bubble-layer" id="bubbleLayer" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
