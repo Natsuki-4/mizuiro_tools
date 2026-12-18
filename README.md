@@ -1,6 +1,5 @@
 # メインportal
-* [メインportal🩵](https://natsuki-4.github.io/mizuiro_tools/D:\ClaudeCode-make\mizuiro
-/)
+* [メインportal🩵](https://natsuki-4.github.io/mizuiro_tools/)
 
 ## mizuiro_tools URL一覧
 
@@ -19,4 +18,4 @@
 * [09_水色やることリスト](https://natsuki-4.github.io/mizuiro_tools/09_mizuiro-todo/)]
 
 ### 試作品
-* [mizuiro_ポータル１](https://natsuki-4.github.io/mizuiro_tools/mizuiro-potal1/)
+* [mizuiro_ポータル１](https://natsuki-4.github.io/mizuiro_tools/mizuiro-portal1)
